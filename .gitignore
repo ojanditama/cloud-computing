@@ -1,0 +1,9 @@
+# Ant & NetBeans build directories
+build/
+*.class
+nbproject/private/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

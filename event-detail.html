@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Detail - Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/eventdetail.css">
+    <style>
+        .ticket-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .ticket-item:last-child {
+            border-bottom: none;
+        }
+        .btn-buy-sticky {
+            background: #ff4785;
+            color: #fff;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+        .btn-buy-sticky:hover {
+            background: #e11d48;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero-section">
+    <img id="eventHeroImg" src="images/event1.jpg" alt="Event" onerror="this.src='images/event1.jpg'">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-top-bar">
+        <a href="dashboard.html" class="btn-circle"><i class="bi bi-arrow-left fs-5"></i></a>
+        <button class="btn-circle" onclick="copyLink()">
+            <i class="bi bi-share fs-5"></i>
+        </button>
+    </div>
+
+    <div class="hero-bottom">
+        <span class="badge-category" id="eventCategory">-</span>
+        <h1 class="fw-bold fs-2 mb-0" id="eventTitle">-</h1>
+    </div>
+</div>
+
+<!-- Content -->
+<div class="container" style="max-width:860px; padding:32px 16px;">
+
+    <!-- Event Details -->
+    <div class="card-section">
+        <h2 class="fw-semibold mb-4">Event Details</h2>
+
+        <div class="d-flex gap-3 mb-4 align-items-start">
+            <i class="bi bi-calendar3 detail-icon"></i>
+            <div>
+                <p class="fw-medium mb-0 text-dark" id="eventDate">-</p>
+                <p class="text-muted mb-0" id="eventTime">- WIB</p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 mb-4 align-items-start">
+            <i class="bi bi-geo-alt detail-icon"></i>
+            <div>
+                <p class="fw-medium mb-0 text-dark" id="eventLocation">-</p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 align-items-start">
+            <i class="bi bi-people detail-icon"></i>
+            <div>
+                <p class="fw-medium mb-0 text-dark">Kapasitas</p>
+                <p class="text-muted mb-0" id="eventCapacity">-</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- About -->
+    <div class="card-section">
+        <h2 class="fw-semibold mb-3">Tentang Event</h2>
+        <p class="text-secondary lh-lg mb-0" id="eventDescription">-</p>
+    </div>
+
+    <!-- Ticket Types -->
+    <div class="card-section">
+        <h2 class="fw-semibold mb-3">Tiket Tersedia</h2>
+        <div id="ticketTypesContainer">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <!-- CTA Button -->
+    <div class="text-center py-4">
+        <a id="btnBookTicket" href="#" class="btn-buy-sticky">
+            <i class="bi bi-cart-check me-2"></i> Beli Tiket Sekarang
+        </a>
+    </div>
+</div>
+
+<script src="js/datastore.js"></script>
+<script>
+    function getQueryParam(param) {
+        var urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    var eventId = getQueryParam('id') || 1;
+    var event = DataStore.getEventById(eventId);
+
+    if (!event) {
+        alert('Event tidak ditemukan.');
+        window.location.href = 'dashboard.html';
+    } else {
+        document.title = event.title + ' - Eventify';
+        document.getElementById('eventTitle').textContent = event.title;
+        document.getElementById('eventCategory').textContent = event.category || 'Event';
+        document.getElementById('eventDate').textContent = event.date;
+        document.getElementById('eventTime').textContent = event.time;
+        document.getElementById('eventLocation').textContent = event.location;
+        document.getElementById('eventCapacity').textContent = Number(event.capacity).toLocaleString('id-ID') + ' orang';
+        document.getElementById('eventDescription').textContent = event.description || 'Tidak ada deskripsi.';
+        if (event.imageUrl) {
+            document.getElementById('eventHeroImg').src = event.imageUrl;
+        }
+
+        document.getElementById('btnBookTicket').href = 'booking.html?id=' + event.id;
+
+        // Render ticket types
+        var container = document.getElementById('ticketTypesContainer');
+        container.innerHTML = '';
+        if (event.ticketTypes && event.ticketTypes.length > 0) {
+            event.ticketTypes.forEach(function (tt) {
+                var item = document.createElement('div');
+                item.className = 'ticket-item';
+                item.innerHTML = `
+                    <div>
+                        <strong class="text-dark fs-6">${tt.typeName}</strong><br>
+                        <small class="${tt.available > 0 ? 'text-success' : 'text-danger'} fw-medium">
+                            ${tt.available > 0 ? 'Tersisa ' + tt.available + ' tiket' : 'Tiket Habis (Sold Out)'}
+                        </small>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold text-dark fs-6">Rp ${Number(tt.price).toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        } else {
+            container.innerHTML = '<p class="text-muted mb-0">Belum ada jenis tiket tersedia untuk event ini.</p>';
+        }
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Link event berhasil disalin!');
+        });
+    }
+</script>
+</body>
+</html>

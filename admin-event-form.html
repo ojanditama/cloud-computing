@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Event - Admin Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .navbar-custom { background: #1e1b4b; padding: 14px 24px; color: #fff; }
+        .card-custom { border-radius: 16px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    </style>
+</head>
+<body>
+
+<div class="navbar-custom d-flex justify-content-between align-items-center">
+    <h3 class="fs-5 mb-0"><i class="bi bi-calendar-event me-2"></i>Eventify Admin - Form Event</h3>
+    <a href="admin-dashboard.html" class="text-light text-decoration-none small"><i class="bi bi-arrow-left"></i> Kembali ke Dashboard</a>
+</div>
+
+<div class="container py-4" style="max-width: 760px;">
+    <div class="card card-custom p-4">
+        <h4 class="fw-bold mb-3" id="formTitle">Tambah Event Baru</h4>
+        <p class="text-muted small mb-4">Lengkapi detail informasi event di bawah ini.</p>
+
+        <form id="eventForm" novalidate>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Nama Event</label>
+                <input type="text" id="eventTitle" class="form-control" placeholder="Contoh: Soundrenaline Fest 2026" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Kategori</label>
+                    <select id="eventCategory" class="form-select" required>
+                        <option value="Music">Music</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Food & Drinks">Food & Drinks</option>
+                        <option value="Pop Culture">Pop Culture</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Education">Education</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Kapasitas (Orang)</label>
+                    <input type="number" id="eventCapacity" class="form-control" placeholder="1000" min="1" required>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Tanggal Event</label>
+                    <input type="date" id="eventDate" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Waktu (WIB)</label>
+                    <input type="time" id="eventTime" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Lokasi Event</label>
+                <input type="text" id="eventLocation" class="form-control" placeholder="Contoh: Gelora Bung Karno, Jakarta" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Deskripsi Event</label>
+                <textarea id="eventDescription" class="form-control" rows="3" placeholder="Jelaskan mengenai event ini..."></textarea>
+            </div>
+
+            <hr class="my-4">
+            <h5 class="fw-bold mb-3">Jenis Tiket & Harga</h5>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-5">
+                    <label class="form-label small text-muted">Nama Tiket</label>
+                    <input type="text" id="ttName" class="form-control" placeholder="Contoh: Regular Pass" value="Regular Pass" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Harga (Rp)</label>
+                    <input type="number" id="ttPrice" class="form-control" placeholder="150000" min="0" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Kuota</label>
+                    <input type="number" id="ttQuota" class="form-control" placeholder="500" min="1" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="admin-dashboard.html" class="btn btn-outline-secondary px-4">Batal</a>
+                <button type="submit" class="btn btn-primary px-4 fw-semibold" id="btnSave">Simpan Event</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/datastore.js"></script>
+<script>
+    function getQueryParam(param) {
+        var urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    var editId = getQueryParam('id');
+    var isEdit = !!editId;
+
+    if (isEdit) {
+        document.getElementById('formTitle').textContent = 'Edit Event #' + editId;
+        document.getElementById('btnSave').textContent = 'Perbarui Event';
+        var ev = DataStore.getEventById(editId);
+        if (ev) {
+            document.getElementById('eventTitle').value = ev.title;
+            document.getElementById('eventCategory').value = ev.category || 'Music';
+            document.getElementById('eventCapacity').value = ev.capacity;
+            document.getElementById('eventDate').value = ev.date;
+            document.getElementById('eventTime').value = ev.time;
+            document.getElementById('eventLocation').value = ev.location;
+            document.getElementById('eventDescription').value = ev.description || '';
+
+            if (ev.ticketTypes && ev.ticketTypes.length > 0) {
+                document.getElementById('ttName').value = ev.ticketTypes[0].typeName;
+                document.getElementById('ttPrice').value = ev.ticketTypes[0].price;
+                document.getElementById('ttQuota').value = ev.ticketTypes[0].quota;
+            }
+        }
+    }
+
+    document.getElementById('eventForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var title = document.getElementById('eventTitle').value.trim();
+        var category = document.getElementById('eventCategory').value;
+        var capacity = Number(document.getElementById('eventCapacity').value) || 1000;
+        var date = document.getElementById('eventDate').value;
+        var time = document.getElementById('eventTime').value;
+        var location = document.getElementById('eventLocation').value.trim();
+        var description = document.getElementById('eventDescription').value.trim();
+
+        var ttName = document.getElementById('ttName').value.trim() || 'General Pass';
+        var ttPrice = Number(document.getElementById('ttPrice').value) || 100000;
+        var ttQuota = Number(document.getElementById('ttQuota').value) || capacity;
+
+        if (!title || !date || !time || !location) {
+            alert('Harap lengkapi semua kolom wajib.');
+            return;
+        }
+
+        var eventData = { title, category, capacity, date, time, location, description, imageUrl: 'images/event1.jpg' };
+        var ticketTypes = [{ typeName: ttName, price: ttPrice, quota: ttQuota, sold: 0 }];
+
+        if (isEdit) {
+            DataStore.updateEvent(editId, eventData, ticketTypes);
+            alert('Event berhasil diperbarui!');
+        } else {
+            DataStore.createEvent(eventData, ticketTypes);
+            alert('Event baru berhasil dibuat!');
+        }
+
+        window.location.href = 'admin-dashboard.html';
+    });
+</script>
+</body>
+</html>
